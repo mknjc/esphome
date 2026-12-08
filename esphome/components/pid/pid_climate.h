@@ -186,6 +186,7 @@ class PIDClimate final : public climate::Climate, public Component {
   const char * default_custom_preset_{};
 
   std::vector<PIDClimatePreset*> preset_config_;
+
   ESPPreferenceObject prefstore_;
 };
 

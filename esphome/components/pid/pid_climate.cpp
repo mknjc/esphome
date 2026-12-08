@@ -84,6 +84,13 @@ void PIDClimate::setup() {
       this->change_custom_preset_(this->default_custom_preset_);
     }
   }
+  std::vector<const char *> custom_presets;
+  for (auto &it : this->preset_config_) {
+    if (it->is_custom_preset()) {
+      custom_presets.push_back(it->get_custom_preset());
+    }
+  }
+  this->set_supported_custom_presets(custom_presets);
 }
 void PIDClimate::control(const climate::ClimateCall &call) {
   if (call.get_preset().has_value()) {
@@ -119,15 +126,11 @@ climate::ClimateTraits PIDClimate::traits() {
   if (supports_heat_() && supports_cool_())
     traits.add_supported_mode(climate::CLIMATE_MODE_HEAT_COOL);
 
-  std::vector<const char *> custom_presets;
   for (auto &it : this->preset_config_) {
-    if (it->is_custom_preset()) {
-      custom_presets.push_back(it->get_custom_preset());
-    } else {
+    if (!it->is_custom_preset()) { // custom presets are added via the Climate Component
       traits.add_supported_preset(it->get_preset());
     }
   }
-  traits.set_supported_custom_presets(custom_presets);
 
   traits.add_feature_flags(climate::CLIMATE_SUPPORTS_ACTION);
   return traits;
